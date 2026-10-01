@@ -1,7 +1,17 @@
 from flask import Flask
 from db import get_db_connection
+from routes.auth import auth_bp
+from routes.students import students_bp
+from routes.attendance import attendance_bp
+from routes.face import face_bp
 
 app = Flask(__name__)
+
+app.register_blueprint(auth_bp)
+app.register_blueprint(students_bp)
+app.register_blueprint(attendance_bp)
+app.register_blueprint(face_bp)
+
 
 
 @app.route("/")

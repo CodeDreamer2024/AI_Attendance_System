@@ -16,3 +16,7 @@ frontend/dist/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Face data
+backend/dataset/
+backend/encodings/

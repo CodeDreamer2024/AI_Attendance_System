@@ -42,3 +42,18 @@ CREATE TABLE password_reset_tokens (
         REFERENCES admins(admin_id)
         ON DELETE CASCADE
 );
+
+INSERT INTO admins(username, password)
+VALUES ('admin', 'admin123');
+
+ALTER TABLE admins
+MODIFY COLUMN password VARCHAR(255) NOT NULL;
+
+UPDATE admins
+SET password = 'scrypt:32768:8:1$c7NkbSQFLRZ8zGNP$db44641c569aaff44bec6e922e592f6adef8e093c9c6ba3238b918e19141d4d0cdb8dbdaa592d68cf03173c0b63e44129bf5710089b4ea1c16234627688cbb92'
+WHERE username = 'admin';
+
+
+ALTER TABLE attendance
+ADD CONSTRAINT unique_student_date
+UNIQUE (student_id, attendance_date);

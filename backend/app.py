@@ -16,6 +16,7 @@ app.register_blueprint(face_bp)
 app.register_blueprint(encoding_bp)
 app.register_blueprint(recognition_bp)
 
+
 @app.route("/")
 def home():
     return "AI Attendance Backend is running!"
@@ -25,13 +26,8 @@ def home():
 def db_test():
     try:
         connection = get_db_connection()
-
-        if connection.is_connected():
-            connection.close()
-            return "Database connection successful!"
-
-        return "Database connection failed."
-
+        connection.close()
+        return "Database connection successful!"
     except Exception as e:
         return f"Database connection error: {str(e)}"
 

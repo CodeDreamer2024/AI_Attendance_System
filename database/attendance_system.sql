@@ -15,10 +15,10 @@ CREATE TABLE students(
     department VARCHAR(50),
     semester VARCHAR(10),
     email VARCHAR(50),
-    phone VARCHAR(15)
+    phone VARCHAR(15),
     image_folder VARCHAR(225),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-)
+);
 
 CREATE TABLE attendance (
     attendance_id INT AUTO_INCREMENT PRIMARY KEY,

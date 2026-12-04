@@ -14,7 +14,11 @@ BASE_DATASET_FOLDER = os.path.join(
 
 @face_bp.route(
     "/api/students/<int:student_id>/faces",
-    methods=["POST"]
+    methods=["POST"],
+)
+@face_bp.route(
+    "/api/students/<int:student_id>/upload-faces",
+    methods=["POST"],
 )
 def upload_face_images(student_id):
 
@@ -66,16 +70,16 @@ def upload_face_images(student_id):
         # 3. Check number of images
         # -----------------------------------
 
-        if len(files) < 10:
+        if len(files) < 1:
             return jsonify({
                 "success": False,
-                "message": "Please upload at least 10 face images"
+                "message": "Please upload at least 1 face image"
             }), 400
 
-        if len(files) > 20:
+        if len(files) > 5:
             return jsonify({
                 "success": False,
-                "message": "You can upload a maximum of 20 face images"
+                "message": "You can upload a maximum of 5 face images"
             }), 400
 
 
@@ -143,10 +147,10 @@ def upload_face_images(student_id):
         # 6. Check successful uploads
         # -----------------------------------
 
-        if len(saved_images) < 10:
+        if len(saved_images) < 1:
             return jsonify({
                 "success": False,
-                "message": "At least 10 valid images are required"
+                "message": "At least 1 valid image is required"
             }), 400
 
 

@@ -10,6 +10,7 @@ export default function FaceCapture({
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [capturing, setCapturing] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -57,7 +58,7 @@ export default function FaceCapture({
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
     };
-  }, []);
+  }, [attempt]);
 
   const capture = () => {
     const video = videoRef.current;
@@ -97,22 +98,45 @@ export default function FaceCapture({
     );
   };
 
-  if (loading) {
-    return <p className="muted">Starting camera...</p>;
-  }
-
   if (error) {
-    return <p className="msg error">{error}</p>;
+    return (
+      <div>
+        <p className="msg error">{error}</p>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            setError("");
+            setLoading(true);
+            setAttempt((value) => value + 1);
+          }}
+        >
+          Retry Camera
+        </button>
+      </div>
+    );
   }
 
   return (
     <div className="camera">
-      <video
-        ref={videoRef}
-        autoPlay
-        playsInline
-        muted
-      />
+      <div className="cam-frame">
+        {loading && (
+          <div className="cam-loading">Starting camera...</div>
+        )}
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          onLoadedMetadata={(event) => {
+            event.currentTarget.play().catch(() => {});
+          }}
+        />
+        <span className="corner tl" />
+        <span className="corner tr" />
+        <span className="corner bl" />
+        <span className="corner br" />
+      </div>
 
       <button
         type="button"

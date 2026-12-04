@@ -68,7 +68,7 @@ function route(method, path, body) {
       return ok({ success: true });
     }
   }
-  if (path.match(/^\/students\/\d+\/upload-faces$/)) return ok({ success: true, images_saved: 3 }, 201);
+  if (path.match(/^\/students\/\d+\/(?:faces|upload-faces)$/)) return ok({ success: true, images_saved: 5 }, 201);
   if (path.match(/^\/students\/\d+\/generate-encoding$/)) return ok({ success: true, message: "Face encoding generated successfully" }, 201);
 
   if (path === "/recognize-face" && method === "post") {

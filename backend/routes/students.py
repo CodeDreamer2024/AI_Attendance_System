@@ -1,3 +1,6 @@
+import os
+import shutil
+
 from flask import Blueprint, request, jsonify
 from db import get_db_connection
 
@@ -229,7 +232,13 @@ def update_student(student_id):
 def delete_student(student_id):
     try:
         connection = get_db_connection()
-        cursor = connection.cursor()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute(
+            "SELECT image_folder FROM students WHERE student_id = %s",
+            (student_id,)
+        )
+        student = cursor.fetchone()
 
         query = """
             DELETE FROM students
@@ -250,6 +259,29 @@ def delete_student(student_id):
 
         cursor.close()
         connection.close()
+
+        if student and student["image_folder"]:
+            base_dataset = os.path.join(
+                os.path.dirname(os.path.dirname(__file__)),
+                "dataset"
+            )
+            student_folder = os.path.join(
+                base_dataset,
+                str(student["image_folder"])
+            )
+            if os.path.isdir(student_folder):
+                shutil.rmtree(student_folder)
+
+        base_encodings = os.path.join(
+            os.path.dirname(os.path.dirname(__file__)),
+            "encodings"
+        )
+        encoding_file = os.path.join(
+            base_encodings,
+            f"{student_id}.pkl"
+        )
+        if os.path.isfile(encoding_file):
+            os.remove(encoding_file)
 
         return jsonify({
             "success": True,

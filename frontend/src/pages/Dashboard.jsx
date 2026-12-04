@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  CalendarDays,
+  CircleAlert,
+  CircleCheck,
+  Percent,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { getStudents, getAttendanceByDate } from "../api.js";
+import { prettyDate } from "../util.js";
 
 const today = () => {
   const date = new Date();
@@ -51,87 +61,156 @@ export default function Dashboard() {
 
   const present = todayRecords.length;
   const absent = Math.max(totalStudents - present, 0);
+  const attendanceRate = totalStudents
+    ? Math.round((present / totalStudents) * 100)
+    : 0;
+  const todayLabel = prettyDate(today());
 
   if (loading) {
-    return <p className="muted">Loading dashboard...</p>;
+    return (
+      <div className="dashboard-page">
+        <p className="muted">Loading dashboard...</p>
+      </div>
+    );
   }
 
   return (
-    <div>
-      <h1>Dashboard</h1>
+    <div className="dashboard-page">
+      <header className="dashboard-heading">
+        <div>
+          <p className="dashboard-eyebrow">OVERVIEW</p>
+          <h1>Dashboard</h1>
+          <p className="dashboard-subtitle">
+            Welcome back! Here&apos;s what&apos;s happening today.
+          </p>
+        </div>
+        <div className="dashboard-date">
+          <CalendarDays aria-hidden="true" size={20} />
+          <div>
+            <span>TODAY</span>
+            <strong>{todayLabel}</strong>
+          </div>
+        </div>
+      </header>
 
       {error && <p className="msg error">{error}</p>}
 
-      <div className="stats">
-        <div className="card stat">
-          <span>{totalStudents}</span>
-          Total Students
+      <section className="dashboard-hero">
+        <div>
+          <p>ATTEND AI SYSTEM</p>
+          <h2>Smart Attendance Management</h2>
+          <span>Manage students, track attendance and monitor daily activity from one place.</span>
+        </div>
+        <Sparkles aria-hidden="true" className="dashboard-hero-icon" />
+      </section>
+
+      <section className="dashboard-overview">
+        <div className="dashboard-section-heading">
+          <h2>Attendance Overview</h2>
+          <p>Attendance statistics for {todayLabel}</p>
         </div>
 
-        <div className="card stat green">
-          <span>{present}</span>
-          Present Today
+        <div className="dashboard-stats">
+          <article className="dashboard-stat">
+            <div className="dashboard-stat-top">
+              <span className="dashboard-stat-icon students"><Users size={19} /></span>
+              <span className="dashboard-stat-label">TOTAL STUDENTS</span>
+            </div>
+            <strong>{totalStudents}</strong>
+            <p>Registered students</p>
+          </article>
+
+          <article className="dashboard-stat">
+            <div className="dashboard-stat-top">
+              <span className="dashboard-stat-icon present"><CircleCheck size={19} /></span>
+              <span className="dashboard-stat-label">PRESENT TODAY</span>
+            </div>
+            <strong>{present}</strong>
+            <p>Students marked present</p>
+          </article>
+
+          <article className="dashboard-stat">
+            <div className="dashboard-stat-top">
+              <span className="dashboard-stat-icon unmarked"><CircleAlert size={19} /></span>
+              <span className="dashboard-stat-label">NOT MARKED</span>
+            </div>
+            <strong>{absent}</strong>
+            <p>Students without a present record</p>
+          </article>
+
+          <article className="dashboard-stat">
+            <div className="dashboard-stat-top">
+              <span className="dashboard-stat-icon rate"><Percent size={19} /></span>
+              <span className="dashboard-stat-label">ATTENDANCE RATE</span>
+            </div>
+            <strong>{attendanceRate}%</strong>
+            <p>Attendance percentage</p>
+          </article>
         </div>
+      </section>
 
-        <div className="card stat red">
-          <span>{absent}</span>
-          Absent Today
-        </div>
-      </div>
+      <section className="dashboard-lower">
+        <div className="card dashboard-actions">
+          <h2>Quick Actions</h2>
 
-      <div className="card">
-        <h3>Quick Actions</h3>
-
-        <div className="actions">
-          <Link className="btn" to="/register">
-            Register Student
+          <Link to="/register">
+            <span>Register Student</span>
+            <ArrowRight size={17} />
           </Link>
-
-          <Link className="btn" to="/mark-attendance">
-            Mark Attendance
+          <Link to="/mark-attendance">
+            <span>Mark Attendance</span>
+            <ArrowRight size={17} />
           </Link>
-
-          <Link className="btn secondary" to="/attendance">
-            View Reports
+          <Link to="/attendance">
+            <span>View Reports</span>
+            <ArrowRight size={17} />
           </Link>
         </div>
-      </div>
 
-      <div className="card">
-        <h3>Today's Attendance</h3>
+        <div className="card dashboard-attendance">
+          <div className="dashboard-table-heading">
+            <div>
+              <h2>Today&apos;s Attendance</h2>
+              <p>{todayRecords.length} students marked present</p>
+            </div>
+            <Link to="/attendance" aria-label="View all attendance">
+              <ArrowRight size={18} />
+            </Link>
+          </div>
 
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Roll No</th>
-                <th>Name</th>
-                <th>Time</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {todayRecords.length === 0 ? (
+          <div className="table-wrap">
+            <table>
+              <thead>
                 <tr>
-                  <td colSpan="4" className="empty">
-                    No attendance marked today.
-                  </td>
+                  <th>Roll No</th>
+                  <th>Name</th>
+                  <th>Time</th>
+                  <th>Status</th>
                 </tr>
-              ) : (
-                todayRecords.map((record, index) => (
-                  <tr key={record.attendance_id || index}>
-                    <td>{record.roll_no}</td>
-                    <td>{record.name}</td>
-                    <td>{record.attendance_time}</td>
-                    <td>{record.status}</td>
+              </thead>
+
+              <tbody>
+                {todayRecords.length === 0 ? (
+                  <tr>
+                    <td colSpan="4" className="empty">
+                      No attendance marked today.
+                    </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  todayRecords.map((record, index) => (
+                    <tr key={record.attendance_id || index}>
+                      <td>{record.roll_no}</td>
+                      <td>{record.name}</td>
+                      <td>{record.attendance_time}</td>
+                      <td><span className="dashboard-present-badge">{record.status}</span></td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

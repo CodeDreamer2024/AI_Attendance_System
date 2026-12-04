@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import FaceCapture from "../components/FaceCapture.jsx";
 import {
   addStudent,
+  deleteStudent,
   uploadFaceImages,
   generateEncoding,
 } from "../api.js";
@@ -15,7 +16,8 @@ const empty = {
   email: "",
 };
 
-const MIN_PHOTOS = 3;
+const MIN_PHOTOS = 1;
+const MAX_PHOTOS = 5;
 
 export default function RegisterStudent() {
   const [form, setForm] = useState(empty);
@@ -29,14 +31,38 @@ export default function RegisterStudent() {
   };
 
   const addPhoto = (blob) => {
-    if (blob) {
-      setPhotos((p) => [...p, blob]);
-    }
+    if (!blob) return;
+
+    setPhotos((current) => {
+      if (current.length >= MAX_PHOTOS) {
+        setMsg({
+          type: "error",
+          text: `A maximum of ${MAX_PHOTOS} face photos are allowed.`,
+        });
+        return current;
+      }
+
+      setMsg({ type: "", text: "" });
+      return [...current, blob];
+    });
   };
 
   const addFiles = (e) => {
     const files = Array.from(e.target.files || []);
-    setPhotos((p) => [...p, ...files]);
+    setPhotos((current) => {
+      const remainingSlots = MAX_PHOTOS - current.length;
+
+      if (files.length > remainingSlots) {
+        setMsg({
+          type: "error",
+          text: `You can add only ${MAX_PHOTOS} face photos.`,
+        });
+      } else {
+        setMsg({ type: "", text: "" });
+      }
+
+      return [...current, ...files.slice(0, Math.max(0, remainingSlots))];
+    });
     e.target.value = "";
   };
 
@@ -89,6 +115,7 @@ export default function RegisterStudent() {
 
     setLoading(true);
     setMsg({ type: "", text: "" });
+    let registeredId = null;
 
     try {
       const studentData = {
@@ -103,6 +130,7 @@ export default function RegisterStudent() {
 
       const res = await addStudent(studentData);
       const id = res.data.student_id;
+      registeredId = id;
 
       if (!id) {
         throw new Error("Student ID was not returned by the server.");
@@ -129,6 +157,10 @@ export default function RegisterStudent() {
       setForm(empty);
       setPhotos([]);
     } catch (err) {
+      if (registeredId) {
+        await deleteStudent(registeredId).catch(() => {});
+      }
+
       setMsg({
         type: "error",
         text:
@@ -146,9 +178,20 @@ export default function RegisterStudent() {
       <h1>Register Student</h1>
 
       {msg.text && (
-        <p className={`msg ${msg.type}`}>
-          {msg.text}
-        </p>
+        <div
+          className={`notice ${msg.type}`}
+          role={msg.type === "error" ? "alert" : "status"}
+        >
+          <span>{msg.text}</span>
+          <button
+            type="button"
+            className="notice-close"
+            onClick={() => setMsg({ type: "", text: "" })}
+            aria-label="Dismiss message"
+          >
+            ×
+          </button>
+        </div>
       )}
 
       <div className="two-col">
@@ -239,7 +282,7 @@ export default function RegisterStudent() {
           )}
 
           <p className="muted">
-            Minimum 3 face photos are required for registration.
+            Add 1 to 5 face photos for registration.
           </p>
         </div>
       </div>

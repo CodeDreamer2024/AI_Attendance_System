@@ -5,6 +5,7 @@ import numpy as np
 import face_recognition
 
 from flask import Blueprint, request, jsonify
+from db import get_db_connection
 
 recognition_bp = Blueprint("recognition", __name__)
 
@@ -111,9 +112,7 @@ def recognize_face():
                     )
 
                     student_records.append({
-                        "student_id": data["student_id"],
-                        "roll_no": data["roll_no"],
-                        "name": data["name"]
+                        "student_id": data["student_id"]
                     })
 
             except (OSError, pickle.UnpicklingError, EOFError,
@@ -145,7 +144,30 @@ def recognize_face():
                 "distance": round(best_distance, 4)
             }), 200
 
-        student = student_records[best_index]
+        matched_encoding = student_records[best_index]
+
+        connection = get_db_connection()
+        cursor = connection.cursor(dictionary=True)
+        try:
+            cursor.execute(
+                """
+                SELECT student_id, roll_no, name
+                FROM students
+                WHERE student_id = %s
+                """,
+                (matched_encoding["student_id"],)
+            )
+            student = cursor.fetchone()
+        finally:
+            cursor.close()
+            connection.close()
+
+        if student is None:
+            return jsonify({
+                "success": True,
+                "recognized": False,
+                "message": "The recognized student is no longer registered"
+            }), 200
 
         # 7. Return the recognized student's details
         return jsonify({

@@ -34,7 +34,7 @@ export const uploadFaceImages = (id, files) => {
     form.append("images", file);
   });
 
-  return api.post(`/students/${id}/upload-faces`, form);
+  return api.post(`/students/${id}/faces`, form);
 };
 
 // ---------------- FACE ENCODING ----------------

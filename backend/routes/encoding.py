@@ -1,6 +1,7 @@
 import os
 import pickle
 import face_recognition
+import shutil
 
 from flask import Blueprint, jsonify
 from db import get_db_connection
@@ -16,6 +17,36 @@ BASE_ENCODING_FOLDER = os.path.join(
     os.path.dirname(os.path.dirname(__file__)),
     "encodings"
 )
+
+
+def remove_student_registration(student_id, image_folder):
+    student_folder = os.path.join(
+        BASE_DATASET_FOLDER,
+        str(image_folder)
+    )
+    if os.path.isdir(student_folder):
+        shutil.rmtree(student_folder)
+
+    encoding_file = os.path.join(
+        BASE_ENCODING_FOLDER,
+        f"{student_id}.pkl"
+    )
+    if os.path.isfile(encoding_file):
+        os.remove(encoding_file)
+
+    connection = None
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        cursor.execute(
+            "DELETE FROM students WHERE student_id = %s",
+            (student_id,)
+        )
+        connection.commit()
+        cursor.close()
+    finally:
+        if connection is not None:
+            connection.close()
 
 
 @encoding_bp.route(
@@ -126,6 +157,10 @@ def generate_encoding(student_id):
         # -----------------------------------
 
         if not encodings:
+            remove_student_registration(
+                student["student_id"],
+                student["image_folder"]
+            )
             return jsonify({
                 "success": False,
                 "message": "No valid face found in the uploaded images"
@@ -180,6 +215,12 @@ def generate_encoding(student_id):
 
 
     except Exception as e:
+        student = locals().get("student")
+        if student:
+            remove_student_registration(
+                student["student_id"],
+                student["image_folder"]
+            )
 
         return jsonify({
             "success": False,
